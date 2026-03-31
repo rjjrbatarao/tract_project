@@ -7,6 +7,7 @@
 #define STOP_PIN 13
 #define LOADCELL_PIN A0
 
+#define DEBUG_ENABLE
 
 ECU my_ecu;
 Adafruit_ADS1115 ads;
@@ -18,20 +19,30 @@ bool mainFunction() {
   if (Serial.available() > 0) {
     char c = Serial.read();
     if (c == 'f' && my_ecu.is_running == false) {
+#ifdef DEBUG_ENABLE
       Serial.println("forward");
+#endif
       my_ecu.runServoCC(1000, true, 1000);
     } else if (c == 'r' && my_ecu.is_running == false) {
+#ifdef DEBUG_ENABLE
       Serial.println("reverse");
+#endif
       my_ecu.runServoCC(1000, true, 1000);
     } else if (c == 's' && my_ecu.is_running == true) {
+#ifdef DEBUG_ENABLE
       Serial.println("software stop");
+#endif
       my_ecu.is_running = false;
       state = true;
     } else if (c == 'k' && my_ecu.is_running == false) {
+#ifdef DEBUG_ENABLE
       Serial.println("clockwise 90");
+#endif
       my_ecu.runServoCC(200000, false, 0);
     } else if (c == 'l' && my_ecu.is_running == false) {
+#ifdef DEBUG_ENABLE
       Serial.println("counter-clockwise 90");
+#endif
       my_ecu.runServoCCW(200000, false, 0);
     }
   }
@@ -46,7 +57,9 @@ bool piezoFunction() {
     piezo.add(results);
     if (piezo.count() % 10 == 0) {
       if (piezo.minimum() < -150.0 || piezo.maximum() > 150.0) {  // subject for tuning
+#ifdef DEBUG_ENABLE
         Serial.println("piezo triggered");
+#endif
         my_ecu.is_running = false;
         state = true;
       }
@@ -62,17 +75,20 @@ bool loadcellFunction() {
     /**
     TODO: MAPPING TO KNOWN VALUE FOR CALIBRATION
   */
+#ifdef DEBUG_ENABLE
     Serial.print("raw:");
     Serial.print(loadcell_raw);
     Serial.print(",min:");
     Serial.print(loadcell.minimum());
     Serial.print(",max:");
     Serial.println(loadcell.maximum());
-
+#endif
     loadcell.add(loadcell_raw);
     if (loadcell.count() % 10 == 0) {
       if (loadcell.minimum() < -450.0 || loadcell.maximum() > 450.0) {  // subject for tuning
+#ifdef DEBUG_ENABLE
         Serial.println("loadcell triggered");
+#endif
         my_ecu.is_running = false;
         state = true;
       }
@@ -85,7 +101,9 @@ bool stopButtonFunction() {
   bool state = false;
   if (my_ecu.is_running == true) {
     if (digitalRead(STOP_PIN) == LOW) {
+#ifdef DEBUG_ENABLE
       Serial.println("emergency stop triggered");
+#endif
       my_ecu.is_running = false;
       state = true;
     }
@@ -101,11 +119,15 @@ void setup() {
   SCL - 21
   */
   if (!ads.begin()) {
+#ifdef DEBUG_ENABLE
     Serial.println("Failed to initialize ADS.");
+#endif
     while (1)
       ;
   } else {
+#ifdef DEBUG_ENABLE
     Serial.println("ADS 1115 found");
+#endif
   }
   /**
   */

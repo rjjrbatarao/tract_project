@@ -5,7 +5,7 @@
 #define PULSE_PIN 25
 #define DIR_PIN 23
 #define STOP_PIN 13
-#define PIEZO_PIN A0
+#define LOADCELL_PIN A0
 
 
 ECU my_ecu;
@@ -44,6 +44,10 @@ bool piezoFunction() {
 }
 
 bool loadcellFunction() {
+  double loadcell_raw = analogRead(LOADCELL_PIN);
+  /**
+    TODO: MAPPING TO KNOWN VALUE FOR CALIBRATION
+  */
   if(digitalRead(999) == HIGH){
     Serial.println("loadcell triggered");
     return true;
@@ -61,6 +65,11 @@ bool stopButtonFunction() {
 
 void setup() {
   Serial.begin(115200);
+  /***
+  Arduino Mega I2C pins
+  SDA - 20
+  SCL - 21
+  */
   if (!ads.begin()) {
     Serial.println("Failed to initialize ADS.");
     while (1)
@@ -68,16 +77,19 @@ void setup() {
   } else {
     Serial.println("ADS 1115 found");
   }
-
+  /**
+  */
   pinMode(DIR_PIN, OUTPUT);
   pinMode(PULSE_PIN, OUTPUT);
   pinMode(STOP_PIN, INPUT_PULLUP);
+  /**
+  */
   my_ecu.init(PULSE_PIN, DIR_PIN);
   my_ecu.addMain(mainFunction);
   my_ecu.addTrigger(piezoFunction);
   my_ecu.addTrigger(loadcellFunction);
-
-
+  /**
+  */
   ads.setGain(GAIN_SIXTEEN);
   ads.setDataRate(RATE_ADS1115_860SPS);
   ads.startADCReading(ADS1X15_REG_CONFIG_CQUE_NONE, true);

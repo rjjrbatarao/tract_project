@@ -15,8 +15,8 @@ public:
   void init(int pulse_pin, int dir_pin);
   void addMain(EcuCallback cbfunc);
   void addTrigger(EcuCallback cbfunc);
-  void runServoCC(int pulse_count, bool can_return);
-  void runServoCCW(int pulse_count, bool can_return);
+  void runServoCC(int pulse_count, bool can_return, int delay);
+  void runServoCCW(int pulse_count, bool can_return, int delay);
   void update();
 
 private:

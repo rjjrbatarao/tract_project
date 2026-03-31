@@ -30,7 +30,7 @@ void ECU::addMain(EcuCallback cbfunc) {
   _cb_main_func = cbfunc;
 }
 
-void ECU::runServoCC(int pulse_count, bool can_return) {  // dir can be cc or ccw
+void ECU::runServoCC(int pulse_count, bool can_return, int delay) {  // dir can be cc or ccw
   _inc_pulse = 0;
   digitalWrite(_dir_pin, LOW);
   while (pulse_count > 0) {
@@ -59,6 +59,7 @@ void ECU::runServoCC(int pulse_count, bool can_return) {  // dir can be cc or cc
   * Return to position
   */
   if (can_return == true) {
+    delay(delay);
     digitalWrite(_dir_pin, HIGH);
     while (_inc_pulse > 0) {
       _inc_pulse--;
@@ -70,7 +71,7 @@ void ECU::runServoCC(int pulse_count, bool can_return) {  // dir can be cc or cc
   }
 }
 
-void ECU::runServoCCW(int pulse_count, bool can_return) {  // dir can be cc or ccw
+void ECU::runServoCCW(int pulse_count, bool can_return, int delay) {  // dir can be cc or ccw
   _inc_pulse = 0;
   digitalWrite(_dir_pin, HIGH);
   while (pulse_count > 0) {
@@ -99,6 +100,7 @@ void ECU::runServoCCW(int pulse_count, bool can_return) {  // dir can be cc or c
   * Return to position
   */  
   if (can_return == true) {
+    delay(delay);
     digitalWrite(_dir_pin, LOW);
     while (_inc_pulse > 0) {
       _inc_pulse--;

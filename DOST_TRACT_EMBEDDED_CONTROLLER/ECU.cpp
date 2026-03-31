@@ -7,7 +7,7 @@
 //
 ECU::ECU() {
   _cb_main_func = nullptr;
-  _cb_btn_func[0] = nullptr;
+  _cb_trg_func[0] = nullptr;
   _btn_count = 0;
 }
 
@@ -35,9 +35,10 @@ void ECU::runServoCC(int pulse_count, bool can_return) {  // dir can be cc or cc
   digitalWrite(_dir_pin, LOW);
   while (pulse_count > 0) {
     pulse_count--;
-    if (_cb_btn_func[0] != nullptr) {
+    _inc_pulse++;
+    if (_cb_trg_func[0] != nullptr) {
       for (int i = 0; i < _btn_count; i++) {
-        if (_cb_btn_func[i]() == true) {
+        if (_cb_trg_func[i]() == true) {
           break;  // break incase some buttons return true
         }
       }
@@ -53,6 +54,19 @@ void ECU::runServoCC(int pulse_count, bool can_return) {  // dir can be cc or cc
     delayMicroseconds(1);
     digitalWrite(_pulse_pin, LOW);
     delayMicroseconds(3);
+  }
+  /**
+  * Return to position
+  */
+  if (can_return == true) {
+    digitalWrite(_dir_pin, HIGH);
+    while (_inc_pulse > 0) {
+      _inc_pulse--;
+      digitalWrite(_pulse_pin, HIGH);
+      delayMicroseconds(1);
+      digitalWrite(_pulse_pin, LOW);
+      delayMicroseconds(3);
+    }
   }
 }
 
@@ -61,9 +75,10 @@ void ECU::runServoCCW(int pulse_count, bool can_return) {  // dir can be cc or c
   digitalWrite(_dir_pin, HIGH);
   while (pulse_count > 0) {
     pulse_count--;
-    if (_cb_btn_func[0] != nullptr) {
+    _inc_pulse++;
+    if (_cb_trg_func[0] != nullptr) {
       for (int i = 0; i < _btn_count; i++) {
-        if (_cb_btn_func[i]() == true) {
+        if (_cb_trg_func[i]() == true) {
           break;  // break incase some buttons return true
         }
       }
@@ -80,10 +95,23 @@ void ECU::runServoCCW(int pulse_count, bool can_return) {  // dir can be cc or c
     digitalWrite(_pulse_pin, LOW);
     delayMicroseconds(3);
   }
+  /**
+  * Return to position
+  */  
+  if (can_return == true) {
+    digitalWrite(_dir_pin, LOW);
+    while (_inc_pulse > 0) {
+      _inc_pulse--;
+      digitalWrite(_pulse_pin, HIGH);
+      delayMicroseconds(1);
+      digitalWrite(_pulse_pin, LOW);
+      delayMicroseconds(3);
+    }
+  }  
 }
 
-void ECU::addButton(EcuCallback cbfunc) {
-  _cb_btn_func[_btn_count] = cbfunc;
+void ECU::addTrigger(EcuCallback cbfunc) {
+  _cb_trg_func[_btn_count] = cbfunc;
   _btn_count++;
 }
 
@@ -92,9 +120,9 @@ void ECU::update() {
   if (_cb_main_func != nullptr) {
     _cb_main_func();
   }
-  if (_cb_btn_func[0] != nullptr) {
+  if (_cb_trg_func[0] != nullptr) {
     for (int i = 0; i < _btn_count; i++) {
-      _cb_btn_func[i]();
+      _cb_trg_func[i]();
     }
   }
 }

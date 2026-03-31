@@ -12,18 +12,18 @@ ECU my_ecu;
 Adafruit_ADS1115 ads;
 MINMAX mm;
 
-bool mainFunction() {
+bool mainFunction(bool is_running) {
   if (Serial.available() > 0) {
     char c = Serial.read();
-    if (c == 'f') {
+    if (c == 'f' && my_ecu.is_running == true) {
       my_ecu.runServoCC(1000, true, 1000);
-    } else if (c == 'r') {
+    } else if (c == 'r' && my_ecu.is_running == true) {
       my_ecu.runServoCC(1000, true, 1000);
-    } else if (c == 's') {
+    } else if (c == 's' && my_ecu.is_running == true) {
       return true;
-    } else if (c == 'k') {
+    } else if (c == 'k' && my_ecu.is_running == true) {
       my_ecu.runServoCC(200000, false, 0);
-    } else if (c == 'l') {
+    } else if (c == 'l' && my_ecu.is_running == true) {
       my_ecu.runServoCCW(200000, false, 0);
     }
   }

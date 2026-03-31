@@ -26,19 +26,26 @@ void ECU::init(int pulse_pin, int dir_pin) {
   pinMode(dir_pin, OUTPUT);
 }
 
-void ECU::addMain(EcuCallback cbfunc) {
+void ECU::addMain(EcuMainCallback cbfunc) {
   _cb_main_func = cbfunc;
 }
 
-void ECU::runServoCC(int pulse_count, bool can_return, int delay) {  // dir can be cc or ccw
+void ECU::addTrigger(EcuTrigCallback cbfunc) {
+  _cb_trg_func[_btn_count] = cbfunc;
+  _btn_count++;
+}
+
+void ECU::runServoCC(int pulse_count, bool can_return, int timeout) {  // dir can be cc or ccw
   _inc_pulse = 0;
   digitalWrite(_dir_pin, LOW);
   while (pulse_count > 0) {
     pulse_count--;
     _inc_pulse++;
+    is_running = true;
     if (_cb_trg_func[0] != nullptr) {
       for (int i = 0; i < _btn_count; i++) {
         if (_cb_trg_func[i]() == true) {
+          is_running = false;
           break;  // break incase some buttons return true
         }
       }
@@ -46,6 +53,51 @@ void ECU::runServoCC(int pulse_count, bool can_return, int delay) {  // dir can 
 
     if (_cb_main_func != nullptr) {
       if (_cb_main_func() == true) {
+        is_running = false;
+        break;  // break incase the main function returns true
+      }
+    }
+
+    digitalWrite(_pulse_pin, HIGH);
+    delayMicroseconds(1);
+    digitalWrite(_pulse_pin, LOW);
+    delayMicroseconds(3);
+  }
+  /**
+  * Return to position
+  */
+  if (can_return == true) {
+    delay(timeout);
+    digitalWrite(_dir_pin, HIGH);
+    while (_inc_pulse > 0) {
+      _inc_pulse--;
+      digitalWrite(_pulse_pin, HIGH);
+      delayMicroseconds(1);
+      digitalWrite(_pulse_pin, LOW);
+      delayMicroseconds(3);
+    }
+  }
+}
+
+void ECU::runServoCCW(int pulse_count, bool can_return, int timeout) {  // dir can be cc or ccw
+  _inc_pulse = 0;
+  digitalWrite(_dir_pin, HIGH);
+  while (pulse_count > 0) {
+    pulse_count--;
+    _inc_pulse++;
+    is_running = true;
+    if (_cb_trg_func[0] != nullptr) {
+      for (int i = 0; i < _btn_count; i++) {
+        if (_cb_trg_func[i]() == true) {
+          is_running = false;
+          break;  // break incase some buttons return true
+        }
+      }
+    }
+
+    if (_cb_main_func != nullptr) {
+      if (_cb_main_func() == true) {
+        is_running = false;
         break;  // break incase the main function returns true
       }
     }
@@ -60,47 +112,6 @@ void ECU::runServoCC(int pulse_count, bool can_return, int delay) {  // dir can 
   */
   if (can_return == true) {
     delay(delay);
-    digitalWrite(_dir_pin, HIGH);
-    while (_inc_pulse > 0) {
-      _inc_pulse--;
-      digitalWrite(_pulse_pin, HIGH);
-      delayMicroseconds(1);
-      digitalWrite(_pulse_pin, LOW);
-      delayMicroseconds(3);
-    }
-  }
-}
-
-void ECU::runServoCCW(int pulse_count, bool can_return, int delay) {  // dir can be cc or ccw
-  _inc_pulse = 0;
-  digitalWrite(_dir_pin, HIGH);
-  while (pulse_count > 0) {
-    pulse_count--;
-    _inc_pulse++;
-    if (_cb_trg_func[0] != nullptr) {
-      for (int i = 0; i < _btn_count; i++) {
-        if (_cb_trg_func[i]() == true) {
-          break;  // break incase some buttons return true
-        }
-      }
-    }
-
-    if (_cb_main_func != nullptr) {
-      if (_cb_main_func() == true) {
-        break;  // break incase the main function returns true
-      }
-    }
-
-    digitalWrite(_pulse_pin, HIGH);
-    delayMicroseconds(1);
-    digitalWrite(_pulse_pin, LOW);
-    delayMicroseconds(3);
-  }
-  /**
-  * Return to position
-  */  
-  if (can_return == true) {
-    delay(delay);
     digitalWrite(_dir_pin, LOW);
     while (_inc_pulse > 0) {
       _inc_pulse--;
@@ -109,13 +120,10 @@ void ECU::runServoCCW(int pulse_count, bool can_return, int delay) {  // dir can
       digitalWrite(_pulse_pin, LOW);
       delayMicroseconds(3);
     }
-  }  
+  }
 }
 
-void ECU::addTrigger(EcuCallback cbfunc) {
-  _cb_trg_func[_btn_count] = cbfunc;
-  _btn_count++;
-}
+
 
 
 void ECU::update() {

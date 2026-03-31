@@ -5,10 +5,12 @@
 #include <Arduino.h>
 #define BTN_COUNT 10
 
-using EcuTrigCallback = bool (*)();
-using EcuMainCallback = bool (*)();
+
 
 class ECU {
+
+using EcuTrigCallback = bool (*)();
+using EcuMainCallback = bool (*)();
 
 public:
   ECU();
